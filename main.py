@@ -119,8 +119,16 @@ class Game:
         # [구현함] TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
         collided = pygame.sprite.spritecollide(self.player, self.enemies, True)
-        if collided:
-            self.lives -= len(collided)
+        if collided and not self.player.is_invincible():  # [수정] 무적 중에는 추가 피해 방지
+            self.lives -= 1
+            self.player.trigger_invincibility()
+
+        # [수정] 무적 상태일 때는 0.1초 간격으로 플레이어를 깜빡이게 그린다.
+        for sprite in self.all_sprites:
+            if sprite == self.player and self.player.is_invincible():
+                if (pygame.time.get_ticks() // 100) % 2 == 0:
+                    continue
+            self.screen.blit(sprite.image, sprite.rect)
 
         # 화면 아래로 지나간 적은 없앨 것.
         for enemy in list(self.enemies):
@@ -153,7 +161,14 @@ class Game:
             self.draw_title()
             pygame.display.flip()
             return
-        self.all_sprites.draw(self.screen)
+
+        # 기존에 있던 self.all_sprites.draw(self.screen) 는 지우고 아래 5줄로 대체!
+        for sprite in self.all_sprites:
+            if sprite == self.player and self.player.is_invincible():
+                if (pygame.time.get_ticks() // 100) % 2 == 0:
+                    continue
+            self.screen.blit(sprite.image, sprite.rect)
+            
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
