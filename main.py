@@ -50,6 +50,7 @@ class Game:
         self.high_score = load_high_score()
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
+        self.paused = False   # [추가] 일시정지 상태 변수
         self.reset()
 
     def reset(self):
@@ -62,6 +63,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.paused = False   # [추가] 재시작 시 일시정지 해제
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -77,6 +79,8 @@ class Game:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
+                elif event.key == pygame.K_p and not self.game_over:  # [추가] P키로 일시정지 전환
+                    self.paused = not self.paused
                 elif event.key == pygame.K_SPACE and not self.game_over:
                     bullet = self.player.shoot()
                     if bullet is not None:
@@ -99,8 +103,8 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over:
-            return  # 게임 오버면 화면(배경 포함)을 멈춤.
+        if self.game_over or self.paused:  # [수정] 일시정지 중에는 아래 움직임/충돌 갱신 중단
+            return
 
         self.background.update()
         if self.on_title:
@@ -162,6 +166,10 @@ class Game:
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         if self.game_over:
             self.draw_game_over()
+        elif self.paused:  # [추가] 일시정지 상태일 때 화면 표시
+            self.screen.blit(self.dark_shade, (0, 0))
+            self.draw_text("PAUSED", self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2 - 20))
+            self.draw_text("Press P to resume", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 30))
         pygame.display.flip()
 
     def draw_title(self):
