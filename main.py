@@ -81,7 +81,7 @@ class Game:
                     self.running = False
                 elif event.key == pygame.K_p and not self.game_over:  # [추가] P키로 일시정지 전환
                     self.paused = not self.paused
-                elif event.key == pygame.K_SPACE and not self.game_over:
+                elif event.key == pygame.K_SPACE and not self.game_over and not self.paused:
                     bullet = self.player.shoot()
                     if bullet is not None:
                         self.bullets.add(bullet)
