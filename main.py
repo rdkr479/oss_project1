@@ -123,12 +123,6 @@ class Game:
             self.lives -= 1
             self.player.trigger_invincibility()
 
-        # [수정] 무적 상태일 때는 0.1초 간격으로 플레이어를 깜빡이게 그린다.
-        for sprite in self.all_sprites:
-            if sprite == self.player and self.player.is_invincible():
-                if (pygame.time.get_ticks() // 100) % 2 == 0:
-                    continue
-            self.screen.blit(sprite.image, sprite.rect)
 
         # 화면 아래로 지나간 적은 없앨 것.
         for enemy in list(self.enemies):
