@@ -9,6 +9,7 @@ from settings import (
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
+    INVINCIBLE_MS,  # [추가]
 )
 
 _image_cache = {}
@@ -58,6 +59,15 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
         self.image = load_frame(*PLAYER_FRAME)
         self.rect = self.image.get_rect(midbottom=(WIDTH // 2, HEIGHT - 10))
+        self.invincible_until = 0  # [추가] 무적 종료 시각(ms)
+
+    def is_invincible(self):
+        """현재 무적 상태인지 반환한다."""
+        return pygame.time.get_ticks() < self.invincible_until
+
+    def trigger_invincibility(self):
+        """피격 시 일정 시간 동안 무적 상태를 부여한다."""
+        self.invincible_until = pygame.time.get_ticks() + INVINCIBLE_MS
 
     def update(self, keys):
         """매 프레임 한 번 불린다. keys 는 pygame.key.get_pressed() 의 결과."""
